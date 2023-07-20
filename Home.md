@@ -1,1 +1,1 @@
-Welcome to the xx_monitor_bot wiki!
+[Installation](https://github.com/dadatuputi/xx_monitor_bot/wiki/Installation)
