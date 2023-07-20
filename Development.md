@@ -1,3 +1,11 @@
+### Development Requirements
+
+If you want to change the code and test it outside docker, install:
+
+* `nodejs`
+* `npm`
+
+
 # Running Locally (non-Docker)
 
 Start `mongodb`:
