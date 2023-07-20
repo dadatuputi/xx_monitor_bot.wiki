@@ -6,13 +6,6 @@ Clone this repo into your linux environment.
 
 * `docker`
 
-### Development Requirements
-
-If you want to change the code and test it outside docker, install:
-
-* `nodejs`
-* `npm`
-
 ## Step 1: Create a Discord Application on the Discord Developer Portal
 
 Visit the [Discord Developer Portal](https://discord.com/developers/applications) and create an application. 
@@ -43,7 +36,7 @@ $ cp .env.template .env
 $ vi .env
 ```
 
-Fill in missing variables in `.env`, such as the Discord Token and App ID. Edit any others as desired. If you are using a test server, copy the server id to the `DEV_GUILD_ID` variable. The server id is found in Discord through these steps:
+Fill in missing variables in `.env`, such as the Discord Token and App ID. Edit any others as desired. If you are deploying to a server, copy the server id to the `DEV_GUILD_ID` variable. The server id is found in Discord through these steps:
 
 1. Enable `Developer Mode` in the Discord App
 2. Right click on the server and select `Copy ID`
@@ -58,14 +51,14 @@ $ docker compose build
 
 ## Step 5: Publish the commands to your server
 
-Use the `bot-utils.js` script to deploy the bot commands to your dev server or globally to all servers. You can either run the script in a container, or locally if you have `node.js` installed. 
+Use the `discord-utils.js` script to deploy the bot commands to your dev server or globally to all servers. You can either run the script in a container, or locally if you have `node.js` installed. 
 
-### Using `bot-utils.js` in docker
+### Using `discord-utils.js` in docker
 
 Run this command to view the script options:
 
 ```
-$ docker run --env-file .env -it xx_monitor_bot-bot node built/bot-utils.js
+$ docker run --env-file .env -it xx-monitor-bot-bot node built/discord/discord-utils.js
 ```
 
 ### **Required:** Deploy commands to server or globally
@@ -75,19 +68,19 @@ You may choose to deploy globally or to a specific server. Deploying globally al
 To deploy globally:
 
 ```
-$ docker run --env-file .env -it xx_monitor_bot-bot node built/bot-utils.js deploy --global
+$ docker run --env-file .env -it xx-monitor-bot-bot node built/discord/discord-utils.js deploy --global
 ```
 
 To deploy to a server:
 
 ```
-$ docker run --env-file .env -it xx_monitor_bot-bot node built/bot-utils.js deploy
+$ docker run --env-file .env -it xx-monitor-bot-bot node built/discord/discord-utils.js deploy
 ```
 
 To un-deploy:
 
 ```
-$ docker run --env-file .env -it xx_monitor_bot-bot node built/bot-utils.js deploy --reset
+$ docker run --env-file .env -it xx-monitor-bot-bot node built/discord/discord-utils.js --reset
 ```
 
 **To deploy changes you make to the `SlashCommandBuilder` object in your commands**:
@@ -96,12 +89,12 @@ Just deploy as you originally did, either globally or to a server.
 
 ### Update username
 ```
-$ docker run --env-file .env -it xx_monitor_bot-bot node built/bot-utils.js username "xx monitor bot"
+$ docker run --env-file .env -it xx-monitor-bot-bot node built/discord/discord-utils.js username "xx monitor bot"
 ```
 
 ### Update avatar
 ```
-$ docker run --env-file .env --volume <image path, e.g. ./image.jpg>:/image -it xx_monitor_bot-bot node built/bot-utils.js avatar /image
+$ docker run --env-file .env --volume <image path, e.g. ./image.jpg>:/image -it xx-monitor-bot-bot node built/discord/discord-utils.js avatar /image
 ```
 
 ### Using `bot-utils.js` locally
@@ -110,7 +103,8 @@ Use the following commands to install the required packages and publish the slas
 
 ```bash
 $ npm install
-$ node built/bot-utils.js help
+$ npm run build
+$ node built/discord/discord-utils.js help
 $ [... command output ...]
 ```
 
@@ -131,62 +125,4 @@ To view the logs of the running containers, try the following commands:
 $ docker compose logs           # shows most recent logs from all containers
 $ docker compose logs -f        # follows the log output of all containers continuously
 $ docker compose logs -f bot    # follows the bot console continuously
-```
-
-## Step 7: Interact with the bot
-
-The slash commands are self-documenting. In your server, start typing `/` and a list of available slash commands will display.
-
-### Commands
-
-#### `/monitor_node id name`
-
-Enter this command to monitor a node of the given `id`. Because node status changes are made over DM, the bot will try to send you a DM. If it is successful, it will start monitoring the node for future status changes. `name` is optional. If not set, the bot will try to use the name provided by the API.
-
-#### `/list_monitored_nodes format`
-
-This command will show a list of nodes that you are monitoring. `format` is optional, and is either `Text` (default) or `Buttons`.
-
-#### `/unmonitor_node id`
-
-This command will instruct the bot to stop monitor the given node `id` for you.
-
-# Development & Testing
-
-## Running bot in development mode
-
-To run the bot outside docker for testing or development, first start up an ephemeral mongodb service:
-
-```bash
-$ cd bot
-$ docker compose -f docker-compose.mongo.yml up
-```
-
-From another terminal, run:
-
-```bash
-$ npm install       # if it hasn't been run before
-$ npm run start
-```
-
-Now you can run the app without building a docker image for each test run.
- 
-When you are done testing, you can clean up the containers by returning to the `docker compose` terminal and stopping the `mongo` services with `Ctrl-c` and:
-
-```bash
-$ docker compose -f docker-compose.mongo.yml -v
-```
-
-## Deploying Updates
-
-To deploy updates, simply pull the changes from git, rebuild the container in docker, bring the new container online, and optionally redeploy the commands (if the `SlashCommandBuilder` object in any of the commands has been updated):
-
-```bash
-$ git pull
-...
-$ docker compose build
-...
-$ docker compose up -d
-...
-$ docker run --env-file .env -it xx-monitor-bot-bot node built/bot-utils.js deploy --global # note! deploy how you originally deployed
 ```
