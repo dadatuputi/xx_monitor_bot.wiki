@@ -16,7 +16,6 @@ Running bot in development mode
 To run the bot outside docker for testing or development, first start up an ephemeral mongodb service:
 
 ```bash
-$ cd bot
 $ docker compose -f docker-compose.mongo.yml up
 ```
 
