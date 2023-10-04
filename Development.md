@@ -23,7 +23,7 @@ From another terminal, run:
 
 ```bash
 $ npm install       # if it hasn't been run before
-$ npm run start
+$ npm run dev
 ```
 
 Now you can run the app without building a docker image for each test run.
